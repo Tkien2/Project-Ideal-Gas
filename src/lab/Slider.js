@@ -3,7 +3,7 @@ import { C, INK } from '../art/theme.js';
 import { label } from '../art/draw.js';
 
 /** Thanh kéo. onChange(value) được gọi mỗi khi giá trị đổi. */
-export function createSlider({ min = 0, max = 100, step = 1, value = min, width = 260, text = '', unit = '', onChange }) {
+export function createSlider({ min = 0, max = 100, step = 1, value = min, width = 260, text = '', unit = '', onChange, onRelease }) {
   const view = new Container();
   const title = label('', 19, C.parchment, {}, 0);
   title.position.set(0, -46);
@@ -26,9 +26,12 @@ export function createSlider({ min = 0, max = 100, step = 1, value = min, width 
   view.cursor = 'pointer';
   view.on('pointerdown', (e) => { dragging = true; fromPointer(e); });
   view.on('globalpointermove', (e) => { if (dragging) fromPointer(e); });
-  view.on('pointerup', () => { dragging = false; });
-  view.on('pointerupoutside', () => { dragging = false; });
+  const release = () => { if (!dragging) return; dragging = false; onRelease?.(current); };
+  view.on('pointerup', release);
+  view.on('pointerupoutside', release);
   set(value);
 
-  return { view, set, get value() { return current; } };
+  /** Bật/tắt thanh kéo */
+  const setEnabled = (on) => { view.eventMode = on ? 'static' : 'none'; view.alpha = on ? 1 : 0.45; };
+  return { view, set, setEnabled, get value() { return current; } };
 }

@@ -1,0 +1,302 @@
+/**
+ * Ảnh minh họa cho truyện (vẽ bằng code). Mỗi ảnh là một hàm trả về Container 1280x720.
+ * Dùng: illustrations['torricelli-study']()   hoặc qua createIllustrationLayer().show(id)
+ * Thêm ảnh mới: viết hàm rồi thêm vào bảng `illustrations` ở cuối file.
+ */
+import { BlurFilter, Container, Graphics } from 'pixi.js';
+import { C, INK } from './theme.js';
+import { shape, label } from './draw.js';
+import { portraits } from './portraits.js';
+import { W, H } from '../core/layout.js';
+
+const lcg = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const BOOKS = [C.rust, C.tealDark, C.goldDark, 0x5a3b24, C.teal, 0x7a5a36, 0x3b2a1d];
+
+/* ---------- Hậu cảnh mờ + ánh sáng cửa sổ ---------- */
+
+/** Căn phòng phía sau, làm mờ để tạo chiều sâu (cửa sổ bên trái, kệ sách bên phải) */
+function backdrop({ wall = 0x3f2e20, pump = false, seed = 7, sky = 0xf3dfa6 } = {}) {
+  const root = new Container();
+  const g = new Graphics();
+  const rnd = lcg(seed);
+  g.rect(-100, -100, W + 200, H + 200).fill(wall);
+  for (let x = -100; x < W + 100; x += 110) g.rect(x, -100, 48, H + 200).fill({ color: 0x000000, alpha: 0.13 });
+
+  const wx = 230; // cửa sổ vòm
+  const arch = (r, bottom) => g.moveTo(wx - r, bottom).lineTo(wx - r, 150).arc(wx, 150, r, Math.PI, Math.PI * 2).lineTo(wx + r, bottom).closePath();
+  arch(106, 372).fill(C.goldDark);
+  arch(92, 360).fill(sky);
+  g.moveTo(wx, 58).lineTo(wx, 360).moveTo(wx - 92, 235).lineTo(wx + 92, 235).stroke({ width: 7, color: C.goldDark });
+  g.rect(wx - 124, 360, 248, 18).fill(C.woodLight);
+
+  g.rect(880, 70, 360, 410).fill(C.woodDark); // kệ sách
+  for (let r = 0; r < 4; r++) {
+    const bottom = 170 + r * 100;
+    let x = 892;
+    while (x < 1224) {
+      if (rnd() > 0.88) {
+        g.circle(x + 16, bottom - 17, 17).fill({ color: C.tealLight, alpha: 0.7 });
+        x += 40;
+        continue;
+      }
+      const w = 12 + rnd() * 16;
+      const h = 52 + rnd() * 36;
+      g.rect(x, bottom - h, w, h).fill(BOOKS[Math.floor(rnd() * BOOKS.length)]);
+      x += w + 2;
+    }
+    g.rect(880, bottom, 360, 9).fill(C.wood);
+  }
+  if (pump) { // máy bơm chân không của Boyle
+    g.rect(1005, 340, 100, 150).fill(C.wood);
+    g.circle(1055, 268, 80).fill({ color: C.tealLight, alpha: 0.5 }).circle(1055, 268, 80).stroke({ width: 6, color: C.ink, alpha: 0.6 });
+    g.rect(1040, 350, 30, 100).fill(C.gold).rect(975, 376, 160, 12).fill(C.gold);
+  }
+  root.addChild(g);
+  root.filters = [new BlurFilter({ strength: 7 })];
+  return root;
+}
+
+/** Lật ngang một lớp để cửa sổ nằm bên phải */
+function flip(node, side) {
+  if (side === 'right') { node.scale.x = -1; node.x = W; }
+  return node;
+}
+
+/** Vệt nắng chéo từ cửa sổ xuống bàn, mép sắc kiểu cel-shade */
+function lightShaft(side = 'left') {
+  const g = new Graphics();
+  const wx = 230;
+  g.poly([wx - 98, 120, wx + 98, 120, wx + 640, 720, wx + 340, 720]).fill({ color: C.goldLight, alpha: 0.12 });
+  g.poly([wx - 30, 140, wx + 60, 140, wx + 560, 720, wx + 420, 720]).fill({ color: C.goldLight, alpha: 0.1 });
+  return flip(g, side);
+}
+
+/** Khung tối ở mép, tạo cảm giác ống kính */
+function frame() {
+  return new Graphics()
+    .rect(0, 0, W, 46).fill({ color: C.ink, alpha: 0.4 })
+    .rect(0, 0, 70, H).fill({ color: C.ink, alpha: 0.18 })
+    .rect(W - 70, 0, 70, H).fill({ color: C.ink, alpha: 0.18 });
+}
+
+function table(y0 = 440) {
+  const g = new Graphics();
+  g.rect(-100, y0, W + 200, 38).fill(C.woodLight);
+  g.rect(-100, y0 + 38, W + 200, H).fill(C.wood);
+  g.rect(-100, y0 + 38, W + 200, 9).fill(C.woodDark);
+  g.poly([40, y0, 320, y0, 540, y0 + 38, 260, y0 + 38]).fill({ color: C.goldLight, alpha: 0.25 });
+  g.moveTo(-100, y0).lineTo(W + 100, y0).moveTo(-100, y0 + 38).lineTo(W + 100, y0 + 38).stroke(INK(5));
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 197) % W;
+    const y = y0 + 70 + ((i * 53) % 120);
+    g.moveTo(x, y).bezierCurveTo(x + 40, y - 5, x + 90, y + 5, x + 140, y).stroke({ width: 2, color: C.ink, alpha: 0.35 });
+  }
+  return g;
+}
+
+/* ---------- Đạo cụ ---------- */
+
+/** Ống thủy tinh một đầu kín (ở trên), gốc ở miệng ống, ống mọc lên phía y âm */
+function glassTube(len, w, mercury) {
+  const g = new Graphics();
+  const r = w / 2;
+  const body = () => g.moveTo(-r, 0).lineTo(-r, -len + r).arc(0, -len + r, r, Math.PI, 0).lineTo(r, 0);
+  body().closePath().fill({ color: C.tealLight, alpha: 0.3 });
+  g.rect(-r, -mercury, w, mercury).fill(C.mercury);
+  g.rect(r - 11, -mercury, 11, mercury).fill(0x6f7471);
+  g.moveTo(-r, -mercury).lineTo(r, -mercury).stroke(INK(3));
+  body().stroke(INK(5));
+  g.moveTo(-r + 8, -12).lineTo(-r + 8, -len + r + 8).stroke({ width: 3, color: C.white, alpha: 0.5 });
+  return g;
+}
+
+/** Chậu thủy ngân: mặt thủy ngân ở y = 0 */
+function basin(w = 230) {
+  const g = new Graphics();
+  const half = w / 2;
+  shape(g, [-half, 0, half, 0, half - 15, 40, -half + 15, 40], 0x6f7c78, 5);
+  g.poly([half * 0.35, 0, half, 0, half - 15, 40, half * 0.5, 40]).fill(0x3f4b48);
+  g.ellipse(0, 0, half, 15).fill(0x8a9893).ellipse(0, 0, half, 15).stroke(INK(4));
+  g.ellipse(0, 1, half - 12, 11).fill(C.mercury);
+  g.ellipse(half * 0.3, 3, half * 0.4, 4).fill({ color: C.white, alpha: 0.45 });
+  return g;
+}
+
+/** Bàn tay nắm lấy vật thẳng đứng */
+function hand(x, y) {
+  const g = new Graphics();
+  g.ellipse(x, y, 26, 21).fill(C.skin).ellipse(x, y, 26, 21).stroke(INK(4));
+  g.ellipse(x + 20, y - 13, 9, 7).fill(C.skin).ellipse(x + 20, y - 13, 9, 7).stroke(INK(3));
+  for (const dy of [-8, 2, 12]) g.moveTo(x - 24, y + dy).lineTo(x - 10, y + dy).stroke(INK(2));
+  g.poly([x + 6, y - 2, x + 24, y + 2, x + 20, y + 20, x + 4, y + 16]).fill({ color: C.skinShade });
+  return g;
+}
+
+/** Ống chữ J lớn của Boyle. Nhánh kín bên trái, nhánh hở bên phải. */
+function bigJTube() {
+  const g = new Graphics();
+  const path = () => g.moveTo(0, 0).lineTo(0, 300).bezierCurveTo(0, 352, 80, 352, 80, 300).lineTo(80, 60);
+  path().stroke({ width: 30, color: C.ink, cap: 'round', join: 'round' });
+  path().stroke({ width: 20, color: 0x86aaa0, cap: 'round', join: 'round' });
+  g.moveTo(0, 168).lineTo(0, 300).bezierCurveTo(0, 352, 80, 352, 80, 300).lineTo(80, 214)
+    .stroke({ width: 14, color: C.mercury, cap: 'butt', join: 'round' });
+  g.moveTo(-4, 40).lineTo(-4, 140).stroke({ width: 3, color: C.white, alpha: 0.55 });
+  g.moveTo(84, 80).lineTo(84, 190).stroke({ width: 3, color: C.white, alpha: 0.55 });
+  return g;
+}
+
+/** Cây thước gỗ chia vạch, dựng đứng */
+function ruler(h) {
+  const g = new Graphics();
+  shape(g, [0, 0, 30, 0, 30, h, 0, h], 0xd8b878, 4);
+  for (let y = 12; y < h; y += 14) g.moveTo(0, y).lineTo(y % 70 === 12 ? 18 : 10, y).stroke(INK(2));
+  return g;
+}
+
+function candle(x, y) {
+  const g = new Graphics();
+  g.circle(x, y - 110, 150).fill({ color: C.goldLight, alpha: 0.09 }).circle(x, y - 110, 85).fill({ color: C.goldLight, alpha: 0.13 });
+  shape(g, [x - 18, y, x + 18, y, x + 18, y - 90, x - 18, y - 90], C.parchment, 4);
+  g.poly([x + 6, y, x + 18, y, x + 18, y - 90, x + 6, y - 90]).fill(C.parchmentDark);
+  g.ellipse(x, y - 112, 10, 18).fill(C.goldLight).ellipse(x, y - 112, 10, 18).stroke(INK(3));
+  g.ellipse(x, y - 108, 4, 9).fill(C.white);
+  return g;
+}
+
+function quillAndInk(x, y) {
+  const g = new Graphics();
+  shape(g, [x - 24, y, x + 24, y, x + 20, y - 36, x - 20, y - 36], 0x241a14, 4);
+  // lông ngỗng: thân + phiến lông thon dài dọc theo thân
+  const sx = x; const sy = y - 30; const L = 178;
+  const d = [110 / L, -140 / L]; const n = [140 / L, 110 / L];
+  const at = (t, w) => [sx + d[0] * t + n[0] * w, sy + d[1] * t + n[1] * w];
+  const vane = [];
+  for (const [t, w] of [[50, 6], [90, 15], [130, 14], [165, 7], [178, 0]]) vane.push(...at(t, -w));
+  for (const [t, w] of [[165, 7], [130, 14], [90, 15], [50, 6]].reverse().slice(0)) vane.push(...at(t, w));
+  shape(g, vane, C.white, 3);
+  g.moveTo(sx, sy).lineTo(...at(178, 0)).stroke({ width: 4, color: C.ink, cap: 'round' });
+  return g;
+}
+
+/* ---------- Các ảnh ---------- */
+
+/** Florence 1643: Torricelli nâng ống thủy ngân bên cửa sổ */
+function torricelliStudy() {
+  const s = new Container();
+  s.addChild(flip(backdrop({ seed: 3 }), 'left'));
+  const p = portraits.torricelli();
+  p.position.set(880, 300);
+  p.scale.set(1.45);
+  s.addChild(p);
+  const arm = new Graphics();
+  shape(arm, [753, 349, 717, 381, 638, 288, 674, 256], 0x2c2a2a, 5);
+  s.addChild(arm, table(440));
+  const bas = basin(230);
+  bas.position.set(640, 448);
+  const tube = glassTube(376, 44, 300);
+  tube.position.set(640, 456);
+  s.addChild(bas, tube, hand(652, 268));
+  // sách và lọ nhỏ trên bàn
+  const props = new Graphics();
+  shape(props, [300, 440, 450, 440, 450, 418, 300, 418], C.rust, 4);
+  shape(props, [310, 418, 440, 418, 440, 398, 310, 398], C.tealDark, 4);
+  props.circle(500, 420, 20).fill({ color: C.tealLight, alpha: 0.7 }).circle(500, 420, 20).stroke(INK(3));
+  s.addChild(props, lightShaft('left'), frame());
+  return s;
+}
+
+/** Sách cổ mở ra ở trang "Natura abhorret vacuum" */
+function horrorVacui() {
+  const s = new Container();
+  s.addChild(flip(backdrop({ seed: 11, wall: 0x352619 }), 'left'));
+  s.addChild(table(300), candle(170, 350), quillAndInk(1100, 440));
+
+  const book = new Container();
+  book.position.set(640, 370);
+  book.rotation = -0.03;
+  const bg = new Graphics();
+  shape(bg, [-404, -138, 404, -146, 404, 178, -404, 186], C.rust, 5);
+  shape(bg, [-388, -150, -6, -140, -6, 150, -388, 160], C.parchment, 4);
+  shape(bg, [6, -140, 388, -150, 388, 160, 6, 150], C.parchment, 4);
+  bg.poly([-64, -142, -6, -140, -6, 150, -64, 154]).fill(C.parchmentDark);
+  bg.poly([6, -140, 64, -142, 64, 154, 6, 150]).fill(C.parchmentDark);
+  const rnd = lcg(5);
+  for (let i = 0; i < 10; i++) {
+    const y = -108 + i * 26;
+    bg.rect(36, y, 250 + rnd() * 80, 4).fill({ color: C.ink, alpha: 0.7 });
+  }
+  bg.rect(36, -112, 22, 14).fill(C.rust);
+  // hình vẽ ống úp ngược và dấu hỏi
+  bg.rect(-206, 30, 28, 96).fill({ color: C.tealLight, alpha: 0.6 }).rect(-206, 30, 28, 96).stroke(INK(3));
+  bg.rect(-206, 52, 28, 74).fill({ color: C.mercury });
+  bg.moveTo(-252, 128).lineTo(-232, 146).lineTo(-152, 146).lineTo(-132, 128).stroke(INK(3));
+  book.addChild(bg);
+  const title = label('Natura abhorret vacuum', 36, C.ink, { fontStyle: 'italic', fontWeight: 'bold', wordWrap: true, wordWrapWidth: 300 });
+  title.position.set(-196, -84);
+  const gloss = label('“Tự nhiên ghét chân không”', 19, C.woodDark, { fontStyle: 'italic' });
+  gloss.position.set(-196, -6);
+  const q = label('?', 40, C.rust, { fontWeight: 'bold' });
+  q.position.set(-130, 60);
+  book.addChild(title, gloss, q);
+  s.addChild(book, lightShaft('left'), frame());
+  return s;
+}
+
+/** Oxford 1662: Boyle và ống chữ J, máy bơm chân không mờ phía sau */
+function boyleLab() {
+  const s = new Container();
+  s.addChild(flip(backdrop({ seed: 21, pump: true, wall: 0x3a2a1c }), 'right'));
+  const p = portraits.boyle();
+  p.position.set(400, 300);
+  p.scale.set(1.45);
+  s.addChild(p, table(440));
+  const j = bigJTube();
+  j.position.set(790, 96);
+  const r = ruler(300);
+  r.position.set(930, 140);
+  const pot = new Graphics();
+  shape(pot, [640, 440, 720, 440, 710, 408, 650, 408], C.goldDark, 4);
+  s.addChild(j, r, pot, lightShaft('right'), frame());
+  return s;
+}
+
+/** Paris 1676: bản thảo của Mariotte */
+function mariotteLetter() {
+  const s = new Container();
+  s.addChild(flip(backdrop({ seed: 33, wall: 0x332a22, sky: 0xe6d6a8 }), 'right'));
+  s.addChild(table(290), candle(1090, 350), quillAndInk(150, 450));
+
+  const sheet = new Container();
+  sheet.position.set(640, 360);
+  sheet.rotation = 0.04;
+  const g = new Graphics();
+  shape(g, [-300, -170, 296, -176, 304, 178, -296, 184], C.parchment, 5);
+  g.poly([-296, 150, 304, 144, 304, 178, -296, 184]).fill(C.parchmentDark);
+  const rnd = lcg(9);
+  for (let i = 0; i < 7; i++) g.rect(-250, -40 + i * 26, 270 + rnd() * 80, 4).fill({ color: C.ink, alpha: 0.65 });
+  // phác họa ống chữ J
+  const jp = () => g.moveTo(190, -30).lineTo(190, 90).bezierCurveTo(190, 120, 240, 120, 240, 90).lineTo(240, -50);
+  jp().stroke({ width: 14, color: C.ink, cap: 'round' });
+  jp().stroke({ width: 8, color: C.parchment, cap: 'round' });
+  g.moveTo(190, 20).lineTo(190, 90).bezierCurveTo(190, 120, 240, 120, 240, 90).lineTo(240, 40).stroke({ width: 6, color: C.tealDark });
+  g.circle(-250, 128, 28).fill(C.rust).circle(-250, 128, 28).stroke(INK(4));
+  sheet.addChild(g);
+  const t1 = label("De la nature de l'air", 40, C.ink, { fontStyle: 'italic', fontWeight: 'bold' });
+  t1.position.set(0, -118);
+  const t2 = label('Paris · 1676', 22, C.woodDark, { fontStyle: 'italic' });
+  t2.position.set(0, -72);
+  const t3 = label('(nhiệt độ không đổi)', 16, C.woodDark, { fontStyle: 'italic' });
+  t3.position.set(215, 140);
+  const seal = label('M', 26, C.parchment, { fontWeight: 'bold' });
+  seal.position.set(-250, 128);
+  sheet.addChild(t1, t2, t3, seal);
+  s.addChild(sheet, lightShaft('right'), frame());
+  return s;
+}
+
+export const illustrations = {
+  'horror-vacui': horrorVacui,
+  'torricelli-study': torricelliStudy,
+  'boyle-lab': boyleLab,
+  'mariotte-letter': mariotteLetter,
+};

@@ -22,5 +22,12 @@ export function createButton(text, onPress, { width = 220, height = 56, fontSize
   btn.on('pointerover', () => paint(true));
   btn.on('pointerout', () => paint(false));
   btn.on('pointertap', () => onPress?.());
+  /** Bật/tắt nút. Nút tắt bị mờ và không bấm được. */
+  btn.setEnabled = (on) => {
+    btn.eventMode = on ? 'static' : 'none';
+    btn.alpha = on ? 1 : 0.45;
+    if (!on) paint(false);
+  };
+  btn.setText = (text) => { t.text = text; };
   return btn;
 }

@@ -1,0 +1,119 @@
+import { Graphics } from 'pixi.js';
+import { C, INK } from './theme.js';
+import { shape, shade } from './draw.js';
+
+/* ---------- Chân dung (minh họa cách điệu) ---------- */
+/* Gốc tọa độ: giữa cằm và cổ áo. Đầu nằm phía y âm, thân phía y dương. */
+
+function drawHead(g) {
+  shape(g, [-17, -22, 17, -22, 19, 14, -19, 14], C.skinShade, 3); // cổ
+  shape(g, [-44, -112, -26, -134, 22, -135, 43, -114, 45, -72, 36, -38, 14, -14, -8, -12, -32, -32, -43, -64], C.skin);
+  shade(g, [12, -130, 40, -112, 42, -72, 34, -40, 14, -17, 2, -16, 20, -42, 25, -72, 20, -100], C.skinShade);
+  // lông mày, mắt
+  g.moveTo(-31, -86).lineTo(-8, -89).stroke(INK(4));
+  g.moveTo(9, -89).lineTo(31, -85).stroke(INK(4));
+  g.moveTo(-27, -76).lineTo(-12, -77).stroke(INK(3));
+  g.moveTo(12, -77).lineTo(27, -75).stroke(INK(3));
+  g.circle(-19, -74, 3.5).fill(C.ink);
+  g.circle(19, -73, 3.5).fill(C.ink);
+  // mũi, miệng
+  g.moveTo(2, -78).lineTo(8, -50).lineTo(-4, -47).stroke(INK(3));
+  g.moveTo(-14, -32).quadraticCurveTo(0, -36, 15, -32).stroke(INK(3));
+  g.moveTo(-7, -23).lineTo(8, -23).stroke(INK(2));
+}
+
+function drawCoat(g, color, shadow) {
+  shape(g, [-128, 210, -112, 62, -78, 20, -26, 0, 26, 0, 78, 20, 112, 62, 128, 210], color, 5);
+  shade(g, [30, 6, 76, 24, 108, 64, 123, 206, 62, 206, 70, 90], shadow);
+  g.moveTo(-78, 80).lineTo(-86, 208).stroke(INK(3));
+  g.moveTo(78, 80).lineTo(86, 208).stroke(INK(3));
+}
+
+/** Robert Boyle: tóc giả xoăn dài, khăn cổ trắng thế kỷ 17 */
+export function drawBoyle() {
+  const g = new Graphics();
+  const hair = 0x7a4f2b;
+  const curls = [
+    [-40, -118, 30], [0, -134, 32], [40, -118, 30],
+    [-56, -86, 28], [56, -86, 28], [-60, -48, 29], [60, -48, 29],
+    [-64, -10, 30], [64, -10, 30], [-58, 28, 28], [58, 28, 28],
+  ];
+  for (const [x, y, r] of curls) g.circle(x, y, r).fill(hair).circle(x, y, r).stroke(INK(4));
+  drawCoat(g, C.woodDark, 0x321e10);
+  drawHead(g);
+  // lọn tóc trước trán
+  shape(g, [-48, -92, -46, -126, -20, -146, 2, -138, 24, -146, 48, -124, 48, -94, 32, -116, 4, -120, -4, -130, -14, -116, -34, -112], hair);
+  for (const [x, y] of [[-62, -48], [62, -48], [-64, -10], [64, -10], [-56, 28], [56, 28]]) {
+    g.moveTo(x + 11, y).arc(x, y, 11, 0, Math.PI * 1.5).stroke({ width: 3, color: C.woodDark });
+  }
+  // khăn jabot
+  shape(g, [-28, 0, 0, 12, 28, 0, 32, 62, 12, 54, 0, 72, -12, 54, -32, 62], C.white);
+  shade(g, [3, 15, 25, 5, 28, 54, 12, 49, 3, 62], C.whiteShade);
+  return g;
+}
+
+/** Jacques Charles: tóc phấn cuộn hai bên, áo teal cổ cao thế kỷ 18 */
+export function drawCharles() {
+  const g = new Graphics();
+  const hair = 0xd5cab0;
+  shape(g, [-52, -108, -30, -144, 28, -146, 54, -108, 52, -40, 34, -20, -34, -20, -52, -40], hair);
+  drawCoat(g, C.rust, 0x66321f);
+  drawHead(g);
+  shape(g, [-47, -90, -45, -122, -22, -142, 18, -146, 44, -124, 47, -90, 32, -114, 2, -122, -30, -112], hair);
+  g.moveTo(-26, -128).quadraticCurveTo(0, -142, 30, -130).stroke(INK(2));
+  for (const s of [-1, 1]) {
+    for (const y of [-76, -52]) {
+      g.ellipse(s * 52, y, 17, 12).fill(hair).ellipse(s * 52, y, 17, 12).stroke(INK(3));
+      g.ellipse(s * 52, y, 7, 4).stroke(INK(2));
+    }
+  }
+  shape(g, [-30, -4, 0, 12, 30, -4, 18, 56, 0, 64, -18, 56], C.white);
+  shape(g, [-48, 6, -26, -8, -14, 68, -44, 46], C.woodDark, 3);
+  shape(g, [48, 6, 26, -8, 14, 68, 44, 46], C.woodDark, 3);
+  for (const y of [92, 126, 160]) g.circle(-24, y, 6).fill(C.gold).circle(-24, y, 6).stroke(INK(2));
+  return g;
+}
+
+/** Émile Clapeyron: tóc ngắn gợn sóng, tóc mai, cà vạt đen thế kỷ 19 */
+export function drawClapeyron() {
+  const g = new Graphics();
+  const hair = 0x2f2119;
+  drawCoat(g, C.tealDark, 0x183433);
+  drawHead(g);
+  shape(g, [-50, -76, -54, -118, -34, -146, -6, -142, 14, -154, 44, -136, 54, -108, 48, -74, 40, -104, 20, -118, -6, -112, -22, -122, -42, -100], hair);
+  g.moveTo(-30, -132).quadraticCurveTo(-4, -124, 14, -142).stroke({ width: 3, color: C.woodLight });
+  shape(g, [-47, -82, -37, -84, -33, -40, -43, -48], hair, 2);
+  shape(g, [47, -82, 37, -84, 33, -40, 43, -48], hair, 2);
+  shape(g, [-34, -26, -10, 6, -30, 24], C.white, 3);
+  shape(g, [34, -26, 10, 6, 30, 24], C.white, 3);
+  shape(g, [-26, 8, 0, 2, 26, 8, 14, 52, -14, 52], C.ink, 3);
+  shape(g, [-52, 10, -28, -4, -12, 96, -48, 56], 0x2b5857, 3);
+  shape(g, [52, 10, 28, -4, 12, 96, 48, 56], 0x1d3f3e, 3);
+  return g;
+}
+
+/** Evangelista Torricelli: tóc đen dài ngang vai, ria và râu cằm, cổ áo ren rộng thế kỷ 17 */
+export function drawTorricelli() {
+  const g = new Graphics();
+  const hair = 0x2a1b14;
+  shape(g, [-56, -104, -40, -140, 0, -152, 40, -140, 56, -104, 62, -30, 66, 20, -66, 20, -62, -30], hair);
+  drawCoat(g, 0x2c2a2a, 0x151414);
+  drawHead(g);
+  shape(g, [-47, -92, -42, -128, -14, -146, 22, -144, 46, -124, 47, -92, 30, -112, 4, -118, -22, -110], hair);
+  // ria mép + râu cằm
+  shape(g, [-20, -42, -4, -46, 0, -42, 4, -46, 20, -42, 8, -35, -8, -35], hair, 2);
+  shape(g, [-6, -26, 6, -26, 5, -12, -5, -12], hair, 2);
+  // cổ áo ren rộng
+  shape(g, [-62, 8, -30, -10, 0, 0, 30, -10, 62, 8, 52, 38, 0, 24, -52, 38], C.white);
+  shade(g, [8, 8, 30, -6, 60, 10, 50, 36, 8, 22], C.whiteShade);
+  for (let x = -48; x <= 48; x += 16) g.circle(x, 28 - Math.abs(x) * 0.12, 2.5).fill(C.whiteShade);
+  return g;
+}
+
+/** Bảng chân dung theo id, dùng cho hộp thoại */
+export const portraits = {
+  boyle: drawBoyle,
+  charles: drawCharles,
+  clapeyron: drawClapeyron,
+  torricelli: drawTorricelli,
+};

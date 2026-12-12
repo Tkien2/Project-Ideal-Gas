@@ -1,10 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
-import { C, INK } from '../../art/theme.js';
-import { label } from '../../art/draw.js';
-import { createButton } from '../../ui/Button.js';
-import { createSlider } from '../../lab/Slider.js';
-import { createDataTable } from '../../lab/DataTable.js';
-import { createGraph } from '../../lab/Graph.js';
+import { C, INK } from '../../../art/theme.js';
+import { label } from '../../../art/draw.js';
+import { createButton } from '../../../ui/Button.js';
+import { createSlider } from '../../../lab/Slider.js';
+import { createDataTable } from '../../../lab/DataTable.js';
+import { createGraph } from '../../../lab/Graph.js';
 import { H_MAX, L0, pressure, airLength } from './model.js';
 
 const SCALE = 2.5; // px cho mỗi cm
@@ -33,8 +33,18 @@ export function createExperiment({ complete }) {
   view.addChild(air);
 
   // Điều khiển và số liệu
-  const slider = createSlider({ max: H_MAX, step: 4, text: 'Chênh lệch h', unit: 'cm', onChange: drawTube });
+  const record = (h) => {
+    if (table.rows.some((r) => r[0] === h)) return;
+    const p = pressure(h);
+    const V = Number(airLength(h).toFixed(1));
+    table.addRow([h, p, V]);
+    graph.addPoint(V, p);
+    if (table.rows.length >= 4) question.visible = true;
+  };
+  const slider = createSlider({ max: H_MAX, step: 4, text: 'Chênh lệch h', unit: 'cm', onChange: drawTube, onRelease: record });
   slider.view.position.set(350, 170);
+  const hint = label('Kéo thanh rồi thả tay: mỗi lần thả là một lần đo.', 17, C.parchmentDark, {}, 0);
+  hint.position.set(350, 205);
   const table = createDataTable({ columns: ['h (cm)', 'p (cmHg)', 'V (cm)'] });
   table.view.position.set(340, 300);
   const graph = createGraph({ xLabel: 'V (chiều dài cột khí, cm)', yLabel: 'p (cmHg)', xMax: 65, yMax: 240, width: 470, height: 360 });
@@ -50,23 +60,12 @@ export function createExperiment({ complete }) {
   ['p + V', 'p × V', 'p ÷ V'].forEach((text, i) => {
     const button = createButton(text, () => {
       if (text === 'p × V') return complete();
-      feedback.text = 'Chưa đúng. Thử tính với hai dòng cách xa nhau.';
+      feedback.text = 'Chưa chính xác, so sánh ở các dòng khác nhau';
     }, { width: 140 });
     button.position.set(835 + i * 160, 585);
     question.addChild(button);
   });
 
-  const record = createButton('Ghi số liệu', () => {
-    const h = slider.value;
-    if (table.rows.some((r) => r[0] === h)) return;
-    const p = pressure(h);
-    const V = Number(airLength(h).toFixed(1));
-    table.addRow([h, p, V]);
-    graph.addPoint(V, p);
-    if (table.rows.length >= 4) question.visible = true;
-  });
-  record.position.set(480, 240);
-
-  view.addChild(slider.view, record, table.view, graph.view, question);
+  view.addChild(slider.view, hint, table.view, graph.view, question);
   return { view };
 }

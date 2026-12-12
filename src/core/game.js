@@ -55,7 +55,7 @@ export async function createGame() {
   document.body.style.overflow = 'hidden';
   const app = new Application();
   await app.init({
-    resizeTo: window, background: C.night, antialias: true,
+    resizeTo: window, background: 0x000000, // phần ngoài khung 16:9 để đen antialias: true,
     resolution: window.devicePixelRatio || 1, autoDensity: true,
   });
   document.body.appendChild(app.canvas);
@@ -65,18 +65,19 @@ export async function createGame() {
   const sceneLayer = new Container();
   const state = createStore();
   const notebook = createNotebook(state);
-  stageBox.addChild(drawWall(), sceneLayer, notebook);
-  const grain = new TilingSprite({ texture: createGrain(), width: app.screen.width, height: app.screen.height });
+  const grain = new TilingSprite({ texture: createGrain(), width: W, height: H });
   grain.eventMode = 'none';
-  app.stage.addChild(stageBox, grain);
+  // cắt mọi thứ vượt ngoài khung 1280x720 (tường, ảnh phóng to, bóng đổ) để tỉ lệ cố định 16:9
+  const frameMask = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+  stageBox.addChild(drawWall(), sceneLayer, notebook, grain, frameMask);
+  stageBox.mask = frameMask;
+  app.stage.addChild(stageBox);
 
   const resize = () => {
     const { width, height } = app.screen;
     const s = Math.min(width / W, height / H);
     stageBox.scale.set(s);
     stageBox.position.set((width - W * s) / 2, (height - H * s) / 2);
-    grain.width = width;
-    grain.height = height;
   };
   resize();
   app.renderer.on('resize', resize);
@@ -86,10 +87,10 @@ export async function createGame() {
     app,
     state,
     ticker: app.ticker,
-    goTo(createScene, params) {
+    async goTo(createScene, params) {
       current?.destroy?.();
       current?.view.destroy({ children: true });
-      current = createScene(game, params);
+      current = await createScene(game, params);
       sceneLayer.addChild(current.view);
       notebook.visible = current.notebook !== false;
     },

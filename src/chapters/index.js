@@ -1,8 +1,6 @@
 /** Thứ tự các chương. Thêm chương mới: thêm một dòng ở đây. */
-// Đây KHÔNG phải là trình tự kể chuyện chính thức!
-// File kịch bản chính thức sẽ được bàn sau
 export const chapters = [
-  { id: 'boyle', load: () => import('./01-boyle/chapter.js') },
+  { id: 'gach-dau-tien', load: () => import('./01-gach-dau-tien/chapter.js') },
 ];
 
 export async function loadChapter(id) {
