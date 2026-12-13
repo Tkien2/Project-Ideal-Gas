@@ -5,7 +5,7 @@ import { W, H } from '../core/layout'
 export async function createIntroScene(game){
     const view = new Container()
     const texture = await Assets.load({
-        src: './public/asset/video/trailer.mp4',
+        src: `${import.meta.env.BASE_URL}/asset/video/trailer.mp4`,
         data: {
             autoPlay: false,
             muted: false,
