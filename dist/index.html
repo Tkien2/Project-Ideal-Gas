@@ -4,10 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khí lý tưởng - Hành trình 200 năm</title>
-  <script type="module" crossorigin src="/Project-Ideal-Gas/assets/index-CjUjjk1Y.js"></script>
+    <style>button{color:#fff;cursor:pointer;background-color:#ca8216;border:3px solid #79481b;border-top:0;border-left:0;border-radius:10px;margin:0 5px;padding:10px 20px;font-size:13px;font-weight:700}.whiteBtn{color:#79481b;background-color:#fff;border-top:1.5px solid #a2642a;border-left:1.5px solid #a2642a}</style>
+  <script type="module" crossorigin src="/Project-Ideal-Gas/assets/index-BxWQSoGR.js"></script>
 </head>
 <body>
-    
+    <!-- Xin lỗi vì tui trình bày dị giáo, nhưng lười file css quá -->
+    <div
+        style=
+        "
+            font-family: Helvetica, sans-serif;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            position: fixed;
+            top: 50vh;
+            left: 50vw;
+            transform: translate(-50%, -50%);
+            box-shadow: white 0 0 10px;
+            font-size: 13px;
+            width: 300px;
+            max-width: 90vw;
+            box-sizing: border-box;
+        "
+        id="notification"
+    >
+        <h2 style="color: rgb(219, 72, 39); margin: 10px 0 5px 0;">Cảnh báo!</h2>
+        <p>Màn hình hiện tại có thể không phù hợp với tỉ lệ màn hình của game. Xác nhận chuyển sang chế độ toàn màn hình?</p>
+        <div
+            style=
+            "
+                display: flex;
+                justify-content: space-around;
+                width: 100%;
+            "
+            class="button_wrapper"
+        >
+            <button id="accept">Đồng ý</button>
+            <button id="refuse" class="whiteBtn">Kệ tui.</button>
+        </div>
+    </div>
     <div id="app"></div>
 </body>
 </html>

@@ -4,9 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khí lý tưởng - Hành trình 200 năm</title>
+    <style>
+        button{
+            border-radius: 10px;
+            border: 0;
+            padding: 10px 20px;
+            font-weight: bold;
+            background-color: hsl(36, 80%, 44%);
+            border-right: 3px solid hsl(29, 64%, 29%);
+            border-bottom: 3px solid hsl(29, 64%, 29%);
+            color: white;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 13px;
+        }
+        .whiteBtn{
+            color: hsl(29, 64%, 29%);
+            border-left: 1.5px solid hsl(29, 59%, 40%);
+            border-top: 1.5px solid hsl(29, 59%, 40%);
+            background-color: white;
+        }
+    </style>
 </head>
 <body>
-    
+    <!-- Xin lỗi vì tui trình bày dị giáo, nhưng lười file css quá -->
+    <div
+        style=
+        "
+            font-family: Helvetica, sans-serif;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            position: fixed;
+            top: 50vh;
+            left: 50vw;
+            transform: translate(-50%, -50%);
+            box-shadow: white 0 0 10px;
+            font-size: 13px;
+            width: 300px;
+            max-width: 90vw;
+            box-sizing: border-box;
+        "
+        id="notification"
+    >
+        <h2 style="color: rgb(219, 72, 39); margin: 10px 0 5px 0;">Cảnh báo!</h2>
+        <p>Màn hình hiện tại có thể không phù hợp với tỉ lệ màn hình của game. Xác nhận chuyển sang chế độ toàn màn hình?</p>
+        <div
+            style=
+            "
+                display: flex;
+                justify-content: space-around;
+                width: 100%;
+            "
+            class="button_wrapper"
+        >
+            <button id="accept">Đồng ý</button>
+            <button id="refuse" class="whiteBtn">Kệ tui.</button>
+        </div>
+    </div>
     <div id="app"></div>
 </body>
 <script src="/src/main.js" type="module"></script>
