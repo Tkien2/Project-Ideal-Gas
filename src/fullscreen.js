@@ -7,6 +7,7 @@ export async function checkFullscreen(element){
         notification.style.display = "flex"
         acceptBtn.addEventListener("click", ()=>{
             element.requestFullscreen()
+            screen.orientation.lock('landscape')
             notification.style.display = "none"
         })
         refuseBtn.addEventListener("click", ()=>{
