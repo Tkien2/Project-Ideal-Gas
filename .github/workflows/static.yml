@@ -40,6 +40,10 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Check build output
+        run: |
+          ls -lah dist
+          ls -lah dist/asset/video
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
