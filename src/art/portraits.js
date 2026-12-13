@@ -39,13 +39,13 @@ export function drawBoyle() {
     [-64, -10, 30], [64, -10, 30], [-58, 28, 28], [58, 28, 28],
   ];
   for (const [x, y, r] of curls) g.circle(x, y, r).fill(hair).circle(x, y, r).stroke(INK(4));
+  for (const [x, y] of [[-62, -48], [62, -48], [-64, -10], [64, -10], [-56, 28], [56, 28]]) {
+    g.moveTo(x + 11, y).arc(x, y, 11, 0, Math.PI * 1.5).stroke({ width: 3, color: C.woodDark });
+  }
   drawCoat(g, C.woodDark, 0x321e10);
   drawHead(g);
   // lọn tóc trước trán
   shape(g, [-48, -92, -46, -126, -20, -146, 2, -138, 24, -146, 48, -124, 48, -94, 32, -116, 4, -120, -4, -130, -14, -116, -34, -112], hair);
-  for (const [x, y] of [[-62, -48], [62, -48], [-64, -10], [64, -10], [-56, 28], [56, 28]]) {
-    g.moveTo(x + 11, y).arc(x, y, 11, 0, Math.PI * 1.5).stroke({ width: 3, color: C.woodDark });
-  }
   // khăn jabot
   shape(g, [-28, 0, 0, 12, 28, 0, 32, 62, 12, 54, 0, 72, -12, 54, -32, 62], C.white);
   shade(g, [3, 15, 25, 5, 28, 54, 12, 49, 3, 62], C.whiteShade);
@@ -110,8 +110,44 @@ export function drawTorricelli() {
   return g;
 }
 
+/** Guillaume Amontons: tóc giả dài rẽ ngôi, khăn cổ buộc nút (minh họa cách điệu) */
+export function drawAmontons() {
+  const g = new Graphics();
+  const hair = 0x55483d;
+  shape(g, [-50, -122, -24, -146, 0, -138, 24, -146, 50, -122, 66, -70, 62, -20, 80, 34, 52, 56, 30, 20, -30, 20, -52, 56, -80, 34, -62, -20, -66, -70], hair);
+  for (const s of [-1, 1]) {
+    g.moveTo(s * 52, -96).bezierCurveTo(s * 66, -60, s * 44, -40, s * 62, -8).stroke(INK(2));
+    g.moveTo(s * 60, 0).bezierCurveTo(s * 72, 16, s * 52, 28, s * 66, 40).stroke(INK(2));
+  }
+  drawCoat(g, 0x454b3c, 0x2b3027);
+  drawHead(g);
+  shape(g, [-47, -88, -44, -124, -22, -142, 0, -130, 22, -142, 45, -124, 47, -88, 30, -116, 0, -122, -30, -116], hair);
+  shape(g, [-24, -2, 0, 10, 24, -2, 20, 24, 0, 18, -20, 24], C.white, 3);
+  shape(g, [-14, 20, 0, 18, 14, 20, 20, 82, 0, 68, -20, 82], C.white, 3);
+  return g;
+}
+
+/** Joseph Louis Gay-Lussac thời trẻ: tóc ngắn bù, cổ áo cao và cà vạt trắng đầu thế kỷ 19 */
+export function drawGayLussac() {
+  const g = new Graphics();
+  const hair = 0x8a5a33;
+  drawCoat(g, 0x2f4152, 0x1e2b38);
+  drawHead(g);
+  shape(g, [-52, -70, -54, -116, -36, -142, -14, -140, -2, -154, 22, -142, 40, -144, 56, -112, 50, -70, 42, -108, 20, -112, 8, -124, -10, -110, -34, -118, -42, -96], hair);
+  shape(g, [-47, -84, -37, -86, -34, -44, -44, -52], hair, 2);
+  shape(g, [47, -84, 37, -86, 34, -44, 44, -52], hair, 2);
+  shape(g, [-30, -20, -12, 4, -40, 30], 0x2f4152, 4);
+  shape(g, [30, -20, 12, 4, 40, 30], 0x2f4152, 4);
+  shape(g, [-22, -8, 22, -8, 18, 18, 30, 58, 0, 40, -30, 58, -18, 18], C.white, 3);
+  g.moveTo(-18, 6).lineTo(18, 6).stroke(INK(2));
+  for (const y of [86, 120, 154]) g.circle(30, y, 6).fill(C.gold).circle(30, y, 6).stroke(INK(2));
+  return g;
+}
+
 /** Bảng chân dung theo id, dùng cho hộp thoại */
 export const portraits = {
+  amontons: drawAmontons,
+  gaylussac: drawGayLussac,
   boyle: drawBoyle,
   charles: drawCharles,
   clapeyron: drawClapeyron,

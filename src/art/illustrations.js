@@ -116,6 +116,7 @@ function basin(w = 230) {
   const half = w / 2;
   shape(g, [-half, 0, half, 0, half - 15, 40, -half + 15, 40], 0x6f7c78, 5);
   g.poly([half * 0.35, 0, half, 0, half - 15, 40, half * 0.5, 40]).fill(0x3f4b48);
+  g.poly([-half, 0, half, 0, half - 15, 40, -half + 15, 40]).stroke(INK(5));
   g.ellipse(0, 0, half, 15).fill(0x8a9893).ellipse(0, 0, half, 15).stroke(INK(4));
   g.ellipse(0, 1, half - 12, 11).fill(C.mercury);
   g.ellipse(half * 0.3, 3, half * 0.4, 4).fill({ color: C.white, alpha: 0.45 });
@@ -158,6 +159,7 @@ function candle(x, y) {
   g.circle(x, y - 110, 150).fill({ color: C.goldLight, alpha: 0.09 }).circle(x, y - 110, 85).fill({ color: C.goldLight, alpha: 0.13 });
   shape(g, [x - 18, y, x + 18, y, x + 18, y - 90, x - 18, y - 90], C.parchment, 4);
   g.poly([x + 6, y, x + 18, y, x + 18, y - 90, x + 6, y - 90]).fill(C.parchmentDark);
+  g.poly([x - 18, y, x + 18, y, x + 18, y - 90, x - 18, y - 90]).stroke(INK(4)); // viền nằm trên bóng
   g.ellipse(x, y - 112, 10, 18).fill(C.goldLight).ellipse(x, y - 112, 10, 18).stroke(INK(3));
   g.ellipse(x, y - 108, 4, 9).fill(C.white);
   return g;
@@ -220,6 +222,8 @@ function horrorVacui() {
   shape(bg, [6, -140, 388, -150, 388, 160, 6, 150], C.parchment, 4);
   bg.poly([-64, -142, -6, -140, -6, 150, -64, 154]).fill(C.parchmentDark);
   bg.poly([6, -140, 64, -142, 64, 154, 6, 150]).fill(C.parchmentDark);
+  bg.poly([-388, -150, -6, -140, -6, 150, -388, 160]).stroke(INK(4));
+  bg.poly([6, -140, 388, -150, 388, 160, 6, 150]).stroke(INK(4));
   const rnd = lcg(5);
   for (let i = 0; i < 10; i++) {
     const y = -108 + i * 26;
@@ -294,7 +298,99 @@ function mariotteLetter() {
   return s;
 }
 
+/** Một người đứng sau bàn, trong căn phòng có cửa sổ */
+function labScene(who, x, seed, wall) {
+  const s = new Container();
+  s.addChild(flip(backdrop({ seed, wall }), 'left'));
+  const p = portraits[who]();
+  p.position.set(x, 300);
+  p.scale.set(1.45);
+  s.addChild(p, table(440));
+  return s;
+}
+
+/** Paris 1702: bầu khí ngâm trong nồi nước, nối với ống thủy ngân */
+function amontonsLab() {
+  const s = labScene('amontons', 380, 41, 0x3b2d1f);
+  const g = new Graphics();
+  const path = () => g.moveTo(720, 380).lineTo(720, 250).lineTo(830, 250).lineTo(830, 420).lineTo(890, 420).lineTo(890, 120);
+  path().stroke({ width: 26, color: C.ink, join: 'round' });
+  path().stroke({ width: 16, color: C.tealLight, join: 'round' });
+  g.moveTo(830, 390).lineTo(830, 420).lineTo(890, 420).lineTo(890, 180).stroke({ width: 14, color: C.mercury, join: 'round' });
+  g.circle(720, 380, 52).fill({ color: C.tealLight, alpha: 0.6 }).circle(720, 380, 52).stroke(INK(5));
+  shape(g, [640, 390, 800, 390, 782, 448, 658, 448], 0x8c5a36, 5);
+  g.poly([760, 390, 800, 390, 782, 448, 752, 448]).fill(0x6a3f26);
+  g.poly([640, 390, 800, 390, 782, 448, 658, 448]).stroke(INK(5));
+  const r = ruler(300);
+  r.position.set(910, 130);
+  s.addChild(g, r, candle(1060, 440), lightShaft('left'), frame());
+  return s;
+}
+
+/** Paris 1783: khí cầu hydro bay lên từ vườn Tuileries */
+function balloonParis() {
+  const s = new Container();
+  const far = new Graphics();
+  far.rect(-100, -100, W + 200, H + 200).fill(0x8fa79c).rect(-100, 330, W + 200, 500).fill(0xb9b594);
+  for (const [x, y, r] of [[180, 140, 60], [260, 150, 80], [990, 110, 55], [1070, 125, 70]]) far.ellipse(x, y, r * 1.5, r * 0.6).fill({ color: C.white, alpha: 0.7 });
+  for (let x = -60; x < W + 60; x += 120) {
+    const top = 440 - ((x * 7) % 90 + 90) % 90;
+    far.rect(x, top, 108, 300).fill(0x6c5a48).poly([x - 6, top, x + 54, top - 50, x + 114, top]).fill(0x41525a);
+  }
+  far.filters = [new BlurFilter({ strength: 5 })];
+  const g = new Graphics();
+  for (const x of [-90, -30, 30, 90]) g.moveTo(640 + x, 300).lineTo(640 + x * 0.45, 440).stroke(INK(3));
+  g.ellipse(640, 210, 130, 145).fill(C.parchment);
+  g.ellipse(640, 210, 88, 145).fill(C.rust).ellipse(640, 210, 44, 145).fill(C.parchment);
+  g.ellipse(640, 210, 130, 145).stroke(INK(5));
+  g.ellipse(640, 210, 88, 145).ellipse(640, 210, 44, 145).stroke(INK(2));
+  shape(g, [595, 440, 685, 440, 668, 488, 612, 488], C.woodLight, 5);
+  const crowd = new Graphics();
+  for (let x = 20; x < W; x += 74) {
+    const y = 640 + ((x * 13) % 40);
+    crowd.circle(x, y, 26).fill(C.night).poly([x - 44, H, x - 24, y + 20, x + 24, y + 20, x + 44, H]).fill(C.night);
+  }
+  s.addChild(far, g, crowd, frame());
+  return s;
+}
+
+/** Charles: các ống khí úp trong chậu nước */
+function charlesLab() {
+  const s = labScene('charles', 340, 52, 0x362a22);
+  const g = new Graphics();
+  for (let i = 0; i < 5; i++) {
+    const x = 640 + i * 90;
+    const tube = () => g.moveTo(x - 24, 420).lineTo(x - 24, 190).arc(x, 190, 24, Math.PI, 0).lineTo(x + 24, 420);
+    tube().fill({ color: C.tealLight, alpha: 0.5 });
+    g.rect(x - 24, 340, 48, 80).fill(C.teal);
+    tube().stroke(INK(5));
+    g.moveTo(x - 14, 200).lineTo(x - 14, 320).stroke({ width: 3, color: C.white, alpha: 0.5 });
+  }
+  shape(g, [590, 390, 1050, 390, 1030, 448, 610, 448], C.tealDark, 5);
+  s.addChild(g, lightShaft('left'), frame());
+  return s;
+}
+
+/** Gay-Lussac: bình cầu có khóa ngâm trong nồi nước, cạnh đó là nhiệt kế */
+function gaylussacLab() {
+  const s = labScene('gaylussac', 390, 63, 0x33301f);
+  const g = new Graphics();
+  g.rect(748, 150, 24, 210).fill({ color: C.tealLight, alpha: 0.7 }).rect(748, 150, 24, 210).stroke(INK(4));
+  g.roundRect(734, 180, 52, 18, 6).fill(C.gold).roundRect(734, 180, 52, 18, 6).stroke(INK(3));
+  g.circle(760, 350, 72).fill({ color: C.tealLight, alpha: 0.6 }).circle(760, 350, 72).stroke(INK(5));
+  shape(g, [660, 370, 860, 370, 838, 448, 682, 448], 0x8c5a36, 5);
+  g.rect(900, 170, 18, 270).fill(C.white).rect(900, 170, 18, 270).stroke(INK(3));
+  g.rect(906, 270, 6, 170).fill(C.rust).circle(909, 438, 14).fill(C.rust).circle(909, 438, 14).stroke(INK(3));
+  for (let y = 190; y < 420; y += 18) g.moveTo(918, y).lineTo(930, y).stroke(INK(2));
+  s.addChild(g, quillAndInk(1040, 440), lightShaft('left'), frame());
+  return s;
+}
+
 export const illustrations = {
+  'amontons-lab': amontonsLab,
+  'balloon-paris': balloonParis,
+  'charles-lab': charlesLab,
+  'gaylussac-lab': gaylussacLab,
   'horror-vacui': horrorVacui,
   'torricelli-study': torricelliStudy,
   'boyle-lab': boyleLab,

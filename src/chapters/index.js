@@ -1,6 +1,7 @@
 /** Thứ tự các chương. Thêm chương mới: thêm một dòng ở đây. */
 export const chapters = [
   { id: 'gach-dau-tien', load: () => import('./01-gach-dau-tien/chapter.js') },
+  { id: 'nhiet-do', load: () => import('./02-nhiet-do/chapter.js') },
 ];
 
 export async function loadChapter(id) {
