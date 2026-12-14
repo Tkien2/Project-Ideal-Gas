@@ -30,7 +30,8 @@ export function createChapterScene(game, chapter) {
 
   const onLine = (line) => { if (line.show) art.show(line.show); };
 
-  const playSection = async (section) => {
+  const playSection = async (section, sectionIndex) => {
+    game.state.setCheckpoint(chapter.id, sectionIndex);
     title.text = `${section.card.title} · ${section.card.kicker.split('·').pop().trim()}`;
     goal.text = `Mục tiêu: ${section.objective}`;
     header.visible = false;
@@ -50,7 +51,13 @@ export function createChapterScene(game, chapter) {
   };
 
   const run = async () => {
-    for (const section of chapter.sections) await playSection(section);
+    const checkpoint = game.state.checkpoint;
+    const startIndex = checkpoint?.chapterId === chapter.id
+      ? Math.min(Math.max(Number(checkpoint.sectionIndex) || 0, 0), chapter.sections.length - 1)
+      : 0;
+    for (let i = startIndex; i < chapter.sections.length; i++) {
+      await playSection(chapter.sections[i], i);
+    }
     game.state.completeChapter(chapter.id);
     art.hide();
     header.visible = false;

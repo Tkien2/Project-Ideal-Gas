@@ -2,7 +2,7 @@ export const intro = [
   { text: 'Paris, mùa đông 1801–1802. Các phép đo độ giãn nở của khí trước đó lệch nhau rất nhiều. Chàng trai Joseph Louis Gay-Lussac được Berthollet khuyến khích làm lại cho cẩn thận.', show: 'gaylussac-lab' },
   { speaker: 'Gay-Lussac', portrait: 'gaylussac', text: 'Thủ phạm thường là nước. Chỉ vài giọt sót trong bình, khi đun sẽ hóa hơi và khiến ta tưởng khí nở nhiều hơn thật.' },
   { speaker: 'Gay-Lussac', portrait: 'gaylussac', text: 'Vậy bình phải khô, khí phải khô. Ta đo giữa hai mốc chắc chắn: nước đá đang tan và nước sôi.' },
-  { text: 'Đun bình trong nước sôi, khóa van, chuyển sang nước đá rồi mở van dưới thủy ngân. Đo ít nhất ba khí, trong đó có amoniac. (Dụng cụ được dựng lại giản lược; ông còn dùng ống chia độ để so một số khí với không khí.)' },
+  { text: 'Đun bình trong nước sôi, khóa van, chuyển sang nước đá rồi mở van dưới thủy ngân. Đo ít nhất ba khí. (Dụng cụ được dựng lại giản lược; ông còn dùng ống chia độ để so một số khí với không khí.)' },
 ];
 
 export const outro = [

@@ -15,8 +15,8 @@ export function createExperiment({ complete }) {
   const g = new Graphics();
   view.addChild(g);
   GASES.forEach((name, i) => {
-    const t = label(name, 18, C.parchment);
-    t.position.set(100, rowY(i));
+    const t = label(name, 18, C.parchment, { align: 'left' }, 0);
+    t.position.set(96, rowY(i) - 11);
     view.addChild(t);
   });
   const start = label('vạch ban đầu', 16, C.goldLight, { fontStyle: 'italic' });
@@ -40,7 +40,8 @@ export function createExperiment({ complete }) {
         .lineTo(CLOSED - 12, y + 5).quadraticCurveTo(CLOSED - 12, y + 17, CLOSED, y + 17).lineTo(OPEN, y + 17);
       glass().fill(0x9fbdb2);
       g.rect(CLOSED - 6, y - 12, drop - CLOSED + 6, 24).fill(0xd8d8bd); // khí
-      g.rect(drop, y - 14, 24, 28).fill(C.mercury).rect(drop, y - 14, 24, 28).stroke(INK(3));
+      g.roundRect(drop - 2, y - 14, 28, 28, 12).fill(C.mercury).roundRect(drop - 2, y - 14, 28, 28, 12).stroke(INK(3));
+      g.ellipse(drop + 2, y - 8, 4, 2).fill({ color: C.white, alpha: 0.55 });
       glass().stroke(INK(4));
       g.moveTo(CLOSED + 6, y - 9).lineTo(CLOSED + 300, y - 9).stroke({ width: 3, color: C.white, alpha: 0.55 });
     });

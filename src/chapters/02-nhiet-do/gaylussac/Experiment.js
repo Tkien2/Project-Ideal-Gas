@@ -4,7 +4,7 @@ import { label, createPanel } from '../../../art/draw.js';
 import { createButton } from '../../../ui/Button.js';
 import { tween, ease } from '../../../core/tween.js';
 import { createExtrapolation } from '../../../lab/Extrapolation.js';
-import { V0, V100, FILL, GASES, AMMONIA, REQUIRED } from './model.js';
+import { V0, V100, FILL, GASES, REQUIRED } from './model.js';
 
 const CX = 300, CY = 390, R = 115;
 const STEPS = ['1 · Đun trong nước sôi', '2 · Khóa van, ngâm nước đá', '3 · Mở van dưới thủy ngân'];
@@ -95,7 +95,7 @@ export function createExperiment({ ticker, complete }) {
   plot.position.set(1045, 645);
   lab.addChild(plot);
 
-  const ready = () => done.size >= REQUIRED && done.has(AMMONIA);
+  const ready = () => done.size >= REQUIRED;
   function refresh() {
     gasButtons.forEach((b) => b.setEnabled(!s.busy));
     stepButtons.forEach((b, i) => b.setEnabled(!s.busy && s.gas !== null && i === s.step));
@@ -118,7 +118,7 @@ export function createExperiment({ ticker, complete }) {
         ][i];
         if (i === 2) {
           done.add(s.gas);
-          table.text = ['Thể tích (0 °C → 100 °C)', ...[...done].map((n) => `${n.split(' (')[0]}: 100 → 137,5`)].join('\n');
+          table.text = ['Thể tích (0 °C → 100 °C)', ...[...done].map((n) => `${n}: 100 → 137,5`)].join('\n');
           if (ready()) msg.text += '\nĐủ số liệu rồi, hãy vẽ đồ thị.';
         }
         refresh();

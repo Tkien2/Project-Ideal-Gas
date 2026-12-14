@@ -5,7 +5,7 @@ export default {
   id: 'gaylussac',
   card: { kicker: 'PARIS, PHÁP · 1802', title: 'Joseph Louis Gay-Lussac', subtitle: 'Đo sự giãn nở của nhiều loại khí' },
   scene: 'gaylussac-lab',
-  objective: 'Đo 3 khí (có amoniac), rồi tìm nơi V = 0.',
+  objective: 'Đo 3 khí, rồi tìm nơi V = 0.',
   intro,
   experiment: createExperiment,
   outro,

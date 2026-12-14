@@ -164,11 +164,14 @@ export function createStartScene(game) {
   const start = async () => {
     if (loading) return;
     loading = true;
-    const next = chapters.find((c) => !game.state.done.includes(c.id)) ?? chapters[0];
-    const chapter = await loadChapter('nhiet-do');
+    const checkpoint = game.state.checkpoint;
+    const next = checkpoint
+      ? chapters.find((c) => c.id === checkpoint.chapterId) ?? chapters.find((c) => !game.state.done.includes(c.id)) ?? chapters[0]
+      : chapters.find((c) => !game.state.done.includes(c.id)) ?? chapters[0];
+    const chapter = await loadChapter(next.id);
     game.goTo(createChapterScene, chapter);
   };
-  const button = createButton('BẮT ĐẦU', start, { width: 300, height: 70, fontSize: 30 });
+  const button = createButton(game.state.checkpoint ? 'TIẾP TỤC' : 'BẮT ĐẦU', start, { width: 300, height: 70, fontSize: 30 });
   button.position.set(W / 2, 655);
   scene.addChild(button);
 
