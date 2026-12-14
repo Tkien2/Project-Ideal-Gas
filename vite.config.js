@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-    base: '/Project-Idea-lGas/'
+    base: '/Project-Ideal-Gas/'
 })
