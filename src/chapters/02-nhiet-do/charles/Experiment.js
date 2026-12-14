@@ -5,51 +5,61 @@ import { createButton } from '../../../ui/Button.js';
 import { createSlider } from '../../../lab/Slider.js';
 import { GASES, volume } from './model.js';
 
+const CLOSED = 200; // đầu kín của ống
+const L0 = 370; // chiều dài cột khí ban đầu (px)
+const OPEN = 830; // đầu hở, thò ra ngoài bể
+const rowY = (i) => 205 + i * 68;
+
 export function createExperiment({ complete }) {
   const view = new Container();
   const g = new Graphics();
   view.addChild(g);
-  const x = (i) => 150 + i * 160;
-  GASES.forEach((gas, i) => {
-    const name = label(gas.name, 17, C.parchment, { wordWrap: true, wordWrapWidth: 140 });
-    name.position.set(x(i), 540);
-    view.addChild(name);
+  GASES.forEach((name, i) => {
+    const t = label(name, 18, C.parchment);
+    t.position.set(100, rowY(i));
+    view.addChild(t);
   });
-  const start = label('vạch mức ban đầu', 16, C.goldLight, { fontStyle: 'italic' });
-  start.position.set(150, 135);
+  const start = label('vạch ban đầu', 16, C.goldLight, { fontStyle: 'italic' });
+  start.position.set(CLOSED + L0, 140);
   view.addChild(start);
+  const openEnd = label('đầu hở', 16, C.goldLight, { fontStyle: 'italic' });
+  openEnd.position.set(OPEN - 30, 140);
+  view.addChild(openEnd);
 
   let heated = false;
   const draw = (r) => {
     g.clear();
-    g.rect(60, 440, 800, 70).fill(C.tealDark).rect(60, 440, 800, 70).stroke(INK(5));
-    GASES.forEach((gas, i) => {
-      const level = 170 + volume(gas, r) * 1.6; // mặt nước trong ống
-      const cx = x(i);
-      const body = () => g.moveTo(cx - 36, 490).lineTo(cx - 36, 200).arc(cx, 200, 36, Math.PI, 0).lineTo(cx + 36, 490);
-      body().fill(C.teal);
-      g.rect(cx - 36, 200, 72, level - 200).fill(0xb9c7b0);
-      g.circle(cx, 200, 36).fill(0xb9c7b0);
-      g.moveTo(cx - 36, level).lineTo(cx + 36, level).stroke(INK(3));
-      body().stroke(INK(5));
-      g.moveTo(cx - 24, 205).lineTo(cx - 24, 420).stroke({ width: 3, color: C.white, alpha: 0.5 });
+    // bể nước đun chung cho cả năm ống; nước nóng dần
+    g.rect(175, 165, 620, 355).fill(r < 40 ? 0x6f9b8f : r < 70 ? 0x5f8f86 : 0x4f827c);
+    g.moveTo(175, 160).lineTo(175, 520).lineTo(795, 520).lineTo(795, 160).stroke(INK(5));
+    const drop = CLOSED + L0 * volume(r);
+    GASES.forEach((_, i) => {
+      const y = rowY(i);
+      // ống thủy tinh: kín bên trái, hở bên phải
+      const glass = () => g.moveTo(OPEN, y - 17).lineTo(CLOSED, y - 17).quadraticCurveTo(CLOSED - 12, y - 17, CLOSED - 12, y - 5)
+        .lineTo(CLOSED - 12, y + 5).quadraticCurveTo(CLOSED - 12, y + 17, CLOSED, y + 17).lineTo(OPEN, y + 17);
+      glass().fill(0x9fbdb2);
+      g.rect(CLOSED - 6, y - 12, drop - CLOSED + 6, 24).fill(0xd8d8bd); // khí
+      g.rect(drop, y - 14, 24, 28).fill(C.mercury).rect(drop, y - 14, 24, 28).stroke(INK(3));
+      glass().stroke(INK(4));
+      g.moveTo(CLOSED + 6, y - 9).lineTo(CLOSED + 300, y - 9).stroke({ width: 3, color: C.white, alpha: 0.55 });
     });
-    for (let px = 70; px < 850; px += 22) g.moveTo(px, 330).lineTo(px + 11, 330).stroke({ width: 3, color: C.rust });
+    for (let y = 165; y < 515; y += 20) g.moveTo(CLOSED + L0, y).lineTo(CLOSED + L0, y + 10).stroke({ width: 3, color: C.rust });
   };
 
-  const msg = label('Kéo thanh nhiệt độ đến khi nước sôi và quan sát mặt nước trong từng ống.', 20, C.parchment,
-    { align: 'left', wordWrap: true, wordWrapWidth: 340, lineHeight: 30 }, 0);
-  msg.position.set(900, 120);
+  const msg = label('Mỗi ống nhốt một lượng khí bằng nhau sau một giọt thủy ngân; đầu kia để hở. Kéo nhiệt độ đến khi nước sôi.', 20, C.parchment,
+    { align: 'left', wordWrap: true, wordWrapWidth: 390, lineHeight: 30 }, 0);
+  msg.position.set(845, 120);
 
   const question = new Container();
   question.visible = false;
   const answers = [
-    ['Nó nặng hơn các khí kia', 'Hydro và oxy nặng nhẹ rất khác nhau mà vẫn nở như nhau.'],
-    ['Khí đã tan trong nước thoát thêm ra', null],
-    ['Ống của nó được đun nóng hơn', 'Cả năm ống đứng chung một nguồn nhiệt.'],
+    ['Khí nặng nở nhiều hơn', 'Hãy so vị trí năm giọt thủy ngân: giọt nào đi xa hơn?'],
+    ['Các khí nở gần như nhau', null],
+    ['Mỗi khí nở một kiểu', 'Hãy so vị trí năm giọt thủy ngân: chúng có lệch nhau không?'],
   ];
   answers.forEach(([text, wrong], i) => {
-    const b = createButton(text, () => (wrong ? (msg.text = wrong) : complete()), { width: 360, height: 52, fontSize: 17 });
+    const b = createButton(text, () => (wrong ? (msg.text = wrong) : complete()), { width: 360, height: 52, fontSize: 18 });
     b.position.set(1065, 400 + i * 72);
     question.addChild(b);
   });
@@ -60,7 +70,7 @@ export function createExperiment({ complete }) {
     onRelease: () => {
       if (!heated) return;
       question.visible = true;
-      msg.text = 'Bốn khí đẩy nước xuống ngang nhau. Vì sao khí thứ năm khác hẳn?';
+      msg.text = 'Khí nóng lên, nở ra và đẩy giọt thủy ngân trượt đi. Bạn rút ra điều gì?';
     },
   });
   slider.view.position.set(200, 640);

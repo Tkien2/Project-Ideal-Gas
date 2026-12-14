@@ -7,6 +7,7 @@ import { drawBoyle, drawCharles, drawClapeyron } from '../art/portraits.js';
 import { createChapterScene } from './ChapterScene.js';
 import { chapters, loadChapter } from '../chapters/index.js';
 import { createIntroScene } from './IntroScene.js';
+import { createCreditScene } from './CreditScene.js';
 
 /** Hốc vòm phía sau mỗi nhà khoa học */
 function drawArch(cx) {
@@ -164,12 +165,16 @@ export function createStartScene(game) {
     if (loading) return;
     loading = true;
     const next = chapters.find((c) => !game.state.done.includes(c.id)) ?? chapters[0];
-    const chapter = await loadChapter(next.id);
+    const chapter = await loadChapter('nhiet-do');
     game.goTo(createChapterScene, chapter);
   };
   const button = createButton('BẮT ĐẦU', start, { width: 300, height: 70, fontSize: 30 });
   button.position.set(W / 2, 655);
   scene.addChild(button);
+
+  const credit = createButton('Credit', () => game.goTo(createCreditScene), { width: 160, height: 50, fontSize: 22 });
+  credit.position.set(W - 120, 655);
+  scene.addChild(credit);
 
   const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') start(); };
   window.addEventListener('keydown', onKey);

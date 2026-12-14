@@ -354,19 +354,19 @@ function balloonParis() {
   return s;
 }
 
-/** Charles: các ống khí úp trong chậu nước */
+/** Charles: các ống khí nằm ngang hở một đầu, chặn bằng giọt thủy ngân, ngâm chung một bể */
 function charlesLab() {
   const s = labScene('charles', 340, 52, 0x362a22);
   const g = new Graphics();
+  shape(g, [590, 250, 1070, 250, 1050, 446, 610, 446], C.tealDark, 5);
   for (let i = 0; i < 5; i++) {
-    const x = 640 + i * 90;
-    const tube = () => g.moveTo(x - 24, 420).lineTo(x - 24, 190).arc(x, 190, 24, Math.PI, 0).lineTo(x + 24, 420);
-    tube().fill({ color: C.tealLight, alpha: 0.5 });
-    g.rect(x - 24, 340, 48, 80).fill(C.teal);
-    tube().stroke(INK(5));
-    g.moveTo(x - 14, 200).lineTo(x - 14, 320).stroke({ width: 3, color: C.white, alpha: 0.5 });
+    const y = 278 + i * 34;
+    const glass = () => g.moveTo(1100, y - 9).lineTo(630, y - 9).lineTo(630, y + 9).lineTo(1100, y + 9); // đầu phải để hở
+    glass().fill(C.tealLight);
+    g.rect(636, y - 6, 260, 12).fill(C.parchment);
+    g.rect(896, y - 7, 16, 14).fill(C.mercury);
+    glass().stroke(INK(3));
   }
-  shape(g, [590, 390, 1050, 390, 1030, 448, 610, 448], C.tealDark, 5);
   s.addChild(g, lightShaft('left'), frame());
   return s;
 }
