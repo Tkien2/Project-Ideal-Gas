@@ -1,5 +1,6 @@
 /** Tiến độ người chơi, tự lưu vào localStorage */
-const KEY = 'khi-ly-tuong';
+const appScope = window.location.pathname.split('/').filter(Boolean)[0] || 'root';
+const KEY = `khi-ly-tuong:${appScope}`;
 
 export function createStore() {
   let data = { notes: [], done: [], checkpoint: null };
@@ -29,6 +30,11 @@ export function createStore() {
     addNote(note) {
       if (data.notes.some((n) => n.id === note.id)) return;
       data.notes.push(note);
+      commit();
+    },
+    clearNotes() {
+      if (data.notes.length === 0) return;
+      data.notes = [];
       commit();
     },
     completeChapter(id) {
