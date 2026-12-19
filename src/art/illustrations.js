@@ -386,7 +386,56 @@ function gaylussacLab() {
   return s;
 }
 
+/** Clapeyron ở Paris: tờ giấy vẽ đồ thị p–V với hai đường đẳng nhiệt */
+function clapeyronStudy() {
+  const s = labScene('clapeyron', 380, 83, 0x2d3a37);
+  const g = new Graphics();
+  shape(g, [740, 215, 1010, 205, 1022, 412, 752, 420], C.parchment, 5);
+  g.moveTo(775, 250).lineTo(775, 388).lineTo(988, 384).stroke(INK(3));
+  [[0.8, C.rust], [1.4, C.tealDark]].forEach(([k, color]) => {
+    for (let v = 0.3; v <= 1.001; v += 0.05) {
+      const x = 775 + 195 * v;
+      const y = 384 - (k * 30) / v;
+      if (v === 0.3) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke({ width: 4, color, join: 'round' });
+  });
+  s.addChild(g, quillAndInk(1090, 440), lightShaft('left'), frame());
+  return s;
+}
+
+/** Thomson ở Glasgow: nhiệt kế khí có bầu cầu, thước chia độ kéo dài và vạch đứt ở độ không */
+function thomsonStudy() {
+  const s = labScene('thomson', 380, 91, 0x2e3340);
+  const g = new Graphics();
+  g.rect(780, 120, 20, 200).fill({ color: C.tealLight, alpha: 0.7 }).rect(780, 120, 20, 200).stroke(INK(4));
+  g.circle(790, 372, 56).fill({ color: C.tealLight, alpha: 0.6 }).circle(790, 372, 56).stroke(INK(5));
+  g.rect(783, 230, 14, 90).fill(C.mercury);
+  const r = ruler(310);
+  r.position.set(860, 125);
+  for (let x = 850; x < 1010; x += 18) g.moveTo(x, 412).lineTo(x + 9, 412).stroke({ width: 3, color: C.rust });
+  s.addChild(g, r, candle(1090, 440), lightShaft('left'), frame());
+  return s;
+}
+
+/** Clausius ở Berlin: bảng số liệu trên giấy và một xi-lanh đồng nhỏ có pít-tông */
+function clausiusStudy() {
+  const s = labScene('clausius', 390, 97, 0x3a2e2a);
+  const g = new Graphics();
+  shape(g, [730, 200, 965, 200, 965, 405, 730, 405], C.parchment, 5);
+  for (let y = 240; y < 400; y += 32) g.moveTo(730, y).lineTo(965, y).stroke(INK(2));
+  for (const x of [790, 850, 910]) g.moveTo(x, 200).lineTo(x, 405).stroke(INK(2));
+  shape(g, [1010, 300, 1100, 300, 1100, 440, 1010, 440], 0x8a6a3a, 5);
+  g.rect(1040, 250, 20, 60).fill(C.mercury).rect(1040, 250, 20, 60).stroke(INK(3));
+  g.roundRect(1020, 238, 60, 16, 4).fill(C.mercury).roundRect(1020, 238, 60, 16, 4).stroke(INK(3));
+  s.addChild(g, quillAndInk(1180, 440), lightShaft('left'), frame());
+  return s;
+}
+
 export const illustrations = {
+  'clapeyron-study': clapeyronStudy,
+  'thomson-study': thomsonStudy,
+  'clausius-study': clausiusStudy,
   'amontons-lab': amontonsLab,
   'balloon-paris': balloonParis,
   'charles-lab': charlesLab,

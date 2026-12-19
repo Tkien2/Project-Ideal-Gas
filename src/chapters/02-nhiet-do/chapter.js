@@ -9,6 +9,6 @@ export default {
   endCard: {
     kicker: 'HẾT CHƯƠNG II',
     title: 'Nhiệt độ bước vào cuộc chơi',
-    subtitle: 'Tiếp theo: Chương III, đếm phân tử',
+    subtitle: 'Tiếp theo: Chương III, những định luật được ghép thành một phương trình',
   },
 };

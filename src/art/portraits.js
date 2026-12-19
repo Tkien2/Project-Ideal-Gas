@@ -144,6 +144,42 @@ export function drawGayLussac() {
   return g;
 }
 
+/** William Thomson thời trẻ: tóc nâu rẽ ngôi, tóc mai dài, cổ áo trắng và cà vạt đen */
+export function drawThomson() {
+  const g = new Graphics();
+  const hair = 0x4a3524;
+  const coat = 0x3b3f4d;
+  drawCoat(g, coat, 0x252835);
+  drawHead(g);
+  shape(g, [-50, -84, -54, -122, -34, -148, 0, -154, 34, -148, 54, -122, 50, -84, 42, -112, 22, -126, -4, -122, -24, -128, -42, -110], hair);
+  g.moveTo(-6, -150).quadraticCurveTo(-4, -134, -16, -124).stroke(INK(2));
+  shape(g, [-47, -82, -36, -84, -30, -32, -40, -24, -48, -44], hair, 2);
+  shape(g, [47, -82, 36, -84, 30, -32, 40, -24, 48, -44], hair, 2);
+  shape(g, [-30, -20, -12, 4, -40, 30], coat, 4);
+  shape(g, [30, -20, 12, 4, 40, 30], coat, 4);
+  shape(g, [-22, -8, 22, -8, 18, 16, -18, 16], C.white, 3);
+  shape(g, [-14, 10, 14, 10, 8, 42, 0, 52, -8, 42], C.ink, 3);
+  return g;
+}
+
+/** Rudolf Clausius: trán cao, tóc lùi, ria mép và râu quai nón ngắn, áo choàng màu nâu */
+export function drawClausius() {
+  const g = new Graphics();
+  const hair = 0x2a1d14;
+  const coat = 0x4a3d30;
+  drawCoat(g, coat, 0x30271e);
+  drawHead(g);
+  shape(g, [-48, -96, -46, -128, -22, -146, 18, -146, 44, -128, 48, -96, 40, -116, 22, -128, 0, -126, -22, -128, -40, -116], hair);
+  shape(g, [-44, -70, -40, -34, -16, -4, 0, 2, 16, -4, 40, -34, 44, -70, 36, -46, 16, -32, 0, -28, -16, -32, -36, -46], hair, 3);
+  shape(g, [-20, -46, 0, -41, 20, -46, 14, -34, 0, -33, -14, -34], hair, 2);
+  g.moveTo(-8, -29).lineTo(8, -29).stroke({ width: 2, color: 0x1a1008 });
+  shape(g, [-30, -20, -12, 4, -40, 30], coat, 4);
+  shape(g, [30, -20, 12, 4, 40, 30], coat, 4);
+  shape(g, [-22, 2, 22, 2, 18, 24, -18, 24], C.white, 3);
+  shape(g, [-14, 20, 14, 20, 8, 52, 0, 60, -8, 52], C.ink, 3);
+  return g;
+}
+
 /** Bảng chân dung theo id, dùng cho hộp thoại */
 export const portraits = {
   amontons: drawAmontons,
@@ -151,5 +187,7 @@ export const portraits = {
   boyle: drawBoyle,
   charles: drawCharles,
   clapeyron: drawClapeyron,
+  clausius: drawClausius,
+  thomson: drawThomson,
   torricelli: drawTorricelli,
 };

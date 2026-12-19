@@ -3,6 +3,7 @@ import { C } from '../art/theme.js';
 import { W, H } from './layout.js';
 import { createStore } from './store.js';
 import { createNotebook } from '../ui/Notebook.js';
+import { createReference } from '../ui/Reference.js';
 
 function drawWall() {
   const g = new Graphics();
@@ -65,11 +66,12 @@ export async function createGame() {
   const sceneLayer = new Container();
   const state = createStore();
   const notebook = createNotebook(state);
+  const reference = createReference();
   const grain = new TilingSprite({ texture: createGrain(), width: W, height: H });
   grain.eventMode = 'none';
   // cắt mọi thứ vượt ngoài khung 1280x720 (tường, ảnh phóng to, bóng đổ) để tỉ lệ cố định 16:9
   const frameMask = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-  stageBox.addChild(drawWall(), sceneLayer, notebook, grain, frameMask);
+  stageBox.addChild(drawWall(), sceneLayer, notebook, reference, grain, frameMask);
   stageBox.mask = frameMask;
   app.stage.addChild(stageBox);
 
@@ -93,6 +95,7 @@ export async function createGame() {
       current = await createScene(game, params);
       sceneLayer.addChild(current.view);
       notebook.visible = current.notebook !== false;
+      reference.visible = notebook.visible;
     },
   };
   return game;
